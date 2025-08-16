@@ -108,7 +108,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\n  \"message\": \"语音生成完成\",\n  \"text_response\": \"{{ $('阿里百炼文本生成').item.json.choices[0].message.content }}\",\n  \"audio_file\": \"./local-files/generated-audio/{{ new Date().getTime() }}_generated_speech.mp3\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\"\n}",
+        "responseBody": "={\n  \"message\": \"语音生成完成\",\n  \"text_response\": \"{{ $('阿里百炼文本生成').item.json.choices[0].message.content }}\",\n  \"audio_file\": \"/files/generated-audio/{{ new Date().getTime() }}_generated_speech.json\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\"\n}",
         "options": {}
       },
       "id": "eb01d4eb-ca0f-429b-a851-3083837a74a6",
@@ -172,7 +172,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "84b149ee-de24-40c5-8c41-89b066634ea3",
+  "versionId": "9cbdbe52-bb17-40f6-92a3-4baf5dae6dee",
   "meta": {
     "instanceId": "7e272597e328eb969a79596cab51c6a58b1b0562a724007eafdcb7cd2484e24c"
   },
