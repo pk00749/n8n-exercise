@@ -11,7 +11,7 @@
         0,
         0
       ],
-      "id": "5530ba6e-8663-45ae-8796-a2af4936ccfd",
+      "id": "4e300770-e2a0-411b-aa40-97d01c94e765",
       "name": "用户输入触发器",
       "webhookId": "c2fa6543-38ce-4b75-979f-326f7f405d31"
     },
@@ -35,7 +35,7 @@
         "jsonBody": "={\n    \"model\": \"qwen-plus\",\n    \"messages\": [\n        {\n            \"role\": \"system\",\n            \"content\": \"你是一个有用的AI助手，请用简洁明了的中文回答用户问题。\"\n        },\n        {\n            \"role\": \"user\", \n            \"content\": \"{{ $json.chatInput }}\"\n        }\n    ],\n    \"max_tokens\": 1000,\n    \"temperature\": 0.7\n}",
         "options": {}
       },
-      "id": "676f6512-2807-495d-bf70-e487021cb127",
+      "id": "433a91c7-18ef-4f77-bf76-84b4e979ef26",
       "name": "阿里百炼文本生成",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
@@ -68,15 +68,9 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n    \"model\": \"qwen-tts\",\n    \"input\": {\n        \"text\": \"{{ $json.choices[0].message.content }}\",\n        \"voice\": \"Chelsie\"\n    }\n}",
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "file"
-            }
-          }
-        }
+        "options": {}
       },
-      "id": "4953874a-ace1-4258-8e1a-5777e55b8baf",
+      "id": "0a1811f6-a7bb-4e25-aff7-4d607ca09134",
       "name": "阿里百炼语音合成",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
@@ -93,13 +87,19 @@
     },
     {
       "parameters": {
-        "fileName": "=/files/generated-audio/{{ new Date().getTime() }}_generated_speech.json",
-        "options": {}
+        "url": "={{ $json.output.audio.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
       },
-      "id": "30aa824e-0848-4663-b50d-e657b9ed753c",
-      "name": "保存语音文件到本地",
-      "type": "n8n-nodes-base.writeBinaryFile",
-      "typeVersion": 1,
+      "id": "29acb8ae-edde-45ba-8312-bdc1330194b6",
+      "name": "下载音频文件",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
       "position": [
         704,
         0
@@ -107,16 +107,30 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={\n  \"message\": \"语音生成完成\",\n  \"text_response\": \"{{ $('阿里百炼文本生成').item.json.choices[0].message.content }}\",\n  \"audio_file\": \"/files/generated-audio/{{ new Date().getTime() }}_generated_speech.json\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\"\n}",
+        "fileName": "=/files/generated-audio/{{ new Date().getTime() }}_generated_speech.wav",
         "options": {}
       },
-      "id": "eb01d4eb-ca0f-429b-a851-3083837a74a6",
+      "id": "a257a842-7119-4f30-a8e9-9a4b90afc513",
+      "name": "保存语音文件到本地",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        928,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"message\": \"语音生成完成\",\n  \"text_response\": \"{{ $('阿里百炼文本生成').item.json.choices[0].message.content }}\",\n  \"audio_file\": \"/files/generated-audio/{{ new Date().getTime() }}_generated_speech.wav\",\n  \"audio_url\": \"{{ $('阿里百炼语音合成').item.json.output.audio.url }}\",\n  \"expires_at\": \"{{ $('阿里百炼语音合成').item.json.output.audio.expires_at }}\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\"\n}",
+        "options": {}
+      },
+      "id": "7d83c63b-36ec-4452-a200-5deb5864b780",
       "name": "返回完成响应",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        912,
+        1152,
         0
       ]
     }
@@ -134,18 +148,18 @@
         ]
       ]
     },
-    "阿里百炼文本生成": {
+    "阿里百炼语音合成": {
       "main": [
         [
           {
-            "node": "阿里百炼语音合成",
+            "node": "下载音频文件",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "阿里百炼语音合成": {
+    "下载音频文件": {
       "main": [
         [
           {
@@ -166,17 +180,28 @@
           }
         ]
       ]
+    },
+    "阿里百炼文本生成": {
+      "main": [
+        [
+          {
+            "node": "阿里百炼语音合成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "9cbdbe52-bb17-40f6-92a3-4baf5dae6dee",
+  "versionId": "1fc76357-30f6-4439-a131-5bebd7669961",
   "meta": {
     "instanceId": "7e272597e328eb969a79596cab51c6a58b1b0562a724007eafdcb7cd2484e24c"
   },
-  "id": "oqs8y6HMhUgYzgOk",
+  "id": "HKLYlw41BgKpc6lZ",
   "tags": [
     {
       "createdAt": "2025-08-16T02:49:51.363Z",
