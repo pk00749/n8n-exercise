@@ -3,6 +3,20 @@
   "nodes": [
     {
       "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5530ba6e-8663-45ae-8796-a2af4936ccfd",
+      "name": "用户输入触发器",
+      "webhookId": "c2fa6543-38ce-4b75-979f-326f7f405d31"
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
         "authentication": "predefinedCredentialType",
@@ -18,16 +32,16 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n    \"model\": \"qwen-plus\",\n    \"messages\": [\n        {\n            \"role\": \"system\",\n            \"content\": \"You are a helpful assistant.\"\n        },\n        {\n            \"role\": \"user\", \n            \"content\": \"你是谁？\"\n        }\n    ]\n}",
+        "jsonBody": "={\n    \"model\": \"qwen-plus\",\n    \"messages\": [\n        {\n            \"role\": \"system\",\n            \"content\": \"你是一个有用的AI助手，请用简洁明了的中文回答用户问题。\"\n        },\n        {\n            \"role\": \"user\", \n            \"content\": \"{{ $json.chatInput }}\"\n        }\n    ],\n    \"max_tokens\": 1000,\n    \"temperature\": 0.7\n}",
         "options": {}
       },
-      "id": "9a5c5eb3-6c90-4f7b-a554-b6ea4fc0c584",
+      "id": "676f6512-2807-495d-bf70-e487021cb127",
       "name": "阿里百炼文本生成",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        624,
-        -128
+        256,
+        0
       ],
       "credentials": {
         "httpBearerAuth": {
@@ -62,13 +76,13 @@
           }
         }
       },
-      "id": "e5279d3d-196f-417c-9b71-24c848f88e9b",
+      "id": "4953874a-ace1-4258-8e1a-5777e55b8baf",
       "name": "阿里百炼语音合成",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
       "position": [
-        848,
-        -128
+        480,
+        0
       ],
       "credentials": {
         "httpBearerAuth": {
@@ -79,49 +93,47 @@
     },
     {
       "parameters": {
-        "fileName": "={{new Date().getTime()}}_generated_speech.mp3",
+        "fileName": "=/files/generated-audio/{{ new Date().getTime() }}_generated_speech.json",
         "options": {}
       },
-      "id": "5046a67e-952f-474e-acf1-ce4c5b60b3fe",
-      "name": "保存语音文件",
+      "id": "30aa824e-0848-4663-b50d-e657b9ed753c",
+      "name": "保存语音文件到本地",
       "type": "n8n-nodes-base.writeBinaryFile",
       "typeVersion": 1,
       "position": [
-        1072,
-        -128
+        704,
+        0
       ]
     },
     {
       "parameters": {
-        "respondWith": "binary",
+        "respondWith": "json",
+        "responseBody": "={\n  \"message\": \"语音生成完成\",\n  \"text_response\": \"{{ $('阿里百炼文本生成').item.json.choices[0].message.content }}\",\n  \"audio_file\": \"./local-files/generated-audio/{{ new Date().getTime() }}_generated_speech.mp3\",\n  \"timestamp\": \"{{ new Date().toISOString() }}\"\n}",
         "options": {}
       },
-      "id": "055cb440-9412-4e01-9213-c8c566882a03",
-      "name": "返回响应",
+      "id": "eb01d4eb-ca0f-429b-a851-3083837a74a6",
+      "name": "返回完成响应",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1,
       "position": [
-        1280,
-        -128
+        912,
+        0
       ]
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
-      "typeVersion": 1.3,
-      "position": [
-        368,
-        -128
-      ],
-      "id": "881f6e82-ffff-4fcb-b750-c8e3258b228b",
-      "name": "When chat message received",
-      "webhookId": "c2fa6543-38ce-4b75-979f-326f7f405d31"
     }
   ],
   "pinData": {},
   "connections": {
+    "用户输入触发器": {
+      "main": [
+        [
+          {
+            "node": "阿里百炼文本生成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "阿里百炼文本生成": {
       "main": [
         [
@@ -137,29 +149,18 @@
       "main": [
         [
           {
-            "node": "保存语音文件",
+            "node": "保存语音文件到本地",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "保存语音文件": {
+    "保存语音文件到本地": {
       "main": [
         [
           {
-            "node": "返回响应",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "When chat message received": {
-      "main": [
-        [
-          {
-            "node": "阿里百炼文本生成",
+            "node": "返回完成响应",
             "type": "main",
             "index": 0
           }
@@ -171,11 +172,11 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "b0b99796-28ed-4ee1-a973-545836aaa29d",
+  "versionId": "84b149ee-de24-40c5-8c41-89b066634ea3",
   "meta": {
     "instanceId": "7e272597e328eb969a79596cab51c6a58b1b0562a724007eafdcb7cd2484e24c"
   },
-  "id": "fWjDLoIQrZ1QIGsY",
+  "id": "oqs8y6HMhUgYzgOk",
   "tags": [
     {
       "createdAt": "2025-08-16T02:49:51.363Z",
