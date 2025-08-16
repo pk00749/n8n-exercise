@@ -30,10 +30,6 @@
         -128
       ],
       "credentials": {
-        "httpHeaderAuth": {
-          "id": "D4SdmvHcXvTs74Sk",
-          "name": "Header Auth account"
-        },
         "httpBearerAuth": {
           "id": "5Ed0Kkra8Izz567y",
           "name": "Bearer Auth account"
@@ -52,10 +48,6 @@
             {
               "name": "Content-Type",
               "value": "application/json"
-            },
-            {
-              "name": "X-DashScope-SSE",
-              "value": "enable"
             }
           ]
         },
@@ -79,10 +71,6 @@
         -128
       ],
       "credentials": {
-        "httpHeaderAuth": {
-          "id": "lzy7xKRujoMwB90u",
-          "name": "Header Auth account 2"
-        },
         "httpBearerAuth": {
           "id": "5Ed0Kkra8Izz567y",
           "name": "Bearer Auth account"
