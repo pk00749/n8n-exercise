@@ -1,0 +1,199 @@
+{
+  "name": "llm-tts",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n    \"model\": \"qwen-plus\",\n    \"messages\": [\n        {\n            \"role\": \"system\",\n            \"content\": \"You are a helpful assistant.\"\n        },\n        {\n            \"role\": \"user\", \n            \"content\": \"你是谁？\"\n        }\n    ]\n}",
+        "options": {}
+      },
+      "id": "9a5c5eb3-6c90-4f7b-a554-b6ea4fc0c584",
+      "name": "阿里百炼文本生成",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        624,
+        -128
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "D4SdmvHcXvTs74Sk",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "5Ed0Kkra8Izz567y",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-DashScope-SSE",
+              "value": "enable"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"model\": \"qwen-tts\",\n    \"input\": {\n        \"text\": \"{{ $json.choices[0].message.content }}\",\n        \"voice\": \"Chelsie\"\n    }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "e5279d3d-196f-417c-9b71-24c848f88e9b",
+      "name": "阿里百炼语音合成",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        848,
+        -128
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "lzy7xKRujoMwB90u",
+          "name": "Header Auth account 2"
+        },
+        "httpBearerAuth": {
+          "id": "5Ed0Kkra8Izz567y",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileName": "={{new Date().getTime()}}_generated_speech.mp3",
+        "options": {}
+      },
+      "id": "5046a67e-952f-474e-acf1-ce4c5b60b3fe",
+      "name": "保存语音文件",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {}
+      },
+      "id": "055cb440-9412-4e01-9213-c8c566882a03",
+      "name": "返回响应",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        -128
+      ],
+      "id": "881f6e82-ffff-4fcb-b750-c8e3258b228b",
+      "name": "When chat message received",
+      "webhookId": "c2fa6543-38ce-4b75-979f-326f7f405d31"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "阿里百炼文本生成": {
+      "main": [
+        [
+          {
+            "node": "阿里百炼语音合成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "阿里百炼语音合成": {
+      "main": [
+        [
+          {
+            "node": "保存语音文件",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "保存语音文件": {
+      "main": [
+        [
+          {
+            "node": "返回响应",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "阿里百炼文本生成",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "840573b4-539f-403b-a609-99d99a0c1668",
+  "meta": {
+    "instanceId": "7e272597e328eb969a79596cab51c6a58b1b0562a724007eafdcb7cd2484e24c"
+  },
+  "id": "fWjDLoIQrZ1QIGsY",
+  "tags": [
+    {
+      "createdAt": "2025-08-16T02:49:51.363Z",
+      "updatedAt": "2025-08-16T02:49:51.363Z",
+      "id": "VuX7yDGBwR3409fx",
+      "name": "AI工作流"
+    }
+  ]
+}
