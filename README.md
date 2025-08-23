@@ -2,7 +2,7 @@
 ## Build Docker Image for n8n with Python3.12
 
 ```bash
-docker build warcraftyork/n8n-python:latest .
+docker build -t warcraftyork/n8n-python:latest .
 docker tag warcraftyork/n8n-python:latest
 ```
 
