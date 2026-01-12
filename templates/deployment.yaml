@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "myapp.fullname" . }}
+  labels: {{- include "myapp.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &l
+      app.kubernetes.io/name: {{ include "myapp.name" . }}
+  template:
+    metadata:
+      labels: *l
+    spec:
+      restartPolicy: Always
+      containers:
+      {{- range $name,$c := .Values.containers }}
+      - name: {{ $name }}
+        image: "{{ $c.image }}:{{ $c.tag | default "latest" }}"
+        ports:
+        - containerPort: {{ $c.port | default 80 }}
+          name: http
+        envFrom:
+        - configMapRef:
+            name: {{ include "myapp.fullname" $ }}-common
+        env:
+        # ——  1) 挂 basic-auth Secret（2 个库）
+        {{- range $basic := $.Values.basicAuthSecrets }}
+        - name: {{ $basic.name | upper }}_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "myapp.fullname" $ }}-{{ $basic.name }}-auth
+              key: username
+        - name: {{ $basic.name | upper }}_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "myapp.fullname" $ }}-{{ $basic.name }}-auth
+              key: password
+        # 当场拼出完整连接串，容器里直接可用
+        - name: {{ $basic.name | upper }}_DATABASE_URL
+          value: "$(DATABASE_URL_PREFIX)${{ $basic.name | upper }}_USER:$(DATABASE_URL_PREFIX)${{ $basic.name | upper }}_PASSWORD@$(DATABASE_HOST):$(DATABASE_PORT)/$(DATABASE_NAME)"
+        {{- end }}
+
+        # ——  2) 挂 token Secret（2 个）
+        {{- range $tok := $.Values.tokenSecrets }}
+        - name: {{ $tok.name | upper }}_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "myapp.fullname" $ }}-{{ $tok.name }}-token
+              key: token
+        {{- end }}
+
+        # ——  3) 容器独有变量
+        {{- range $k,$v := $c.extraEnv }}
+        - name: {{ $k }}
+          value: {{ $v | quote }}
+        {{- end }}
+        resources: {}
+      {{- end }}

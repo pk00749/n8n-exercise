@@ -1,0 +1,52 @@
+# 10 个公共环境变量
+commonEnv:
+  LOG_LEVEL: info
+  TZ: Asia/Shanghai
+  # … 其余 8 个自己补
+
+# 容器镜像
+containers:
+  web:
+    image: nginx
+    tag: 1.25-alpine
+    port: 80
+    extraEnv:
+      SERVER_NAME: web-server
+  worker:
+    image: busybox
+    tag: 1.36
+    extraEnv:
+      TASK_QUEUE: worker-queue
+  cron:
+    image: alpine
+    tag: 3.19
+    extraEnv:
+      CRON_SCHEDULE: "0 2 * * *"
+
+# Service
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+# 数据库连接模板
+database:
+  host: mysql.default.svc.cluster.local
+  port: 3306
+  dbname: mydb
+
+# ===== 多个 basic-auth Secret =====
+basicAuthSecrets:
+  - name: db1            # 第一个库
+    username: root
+    password: DB1PwdReplaceMe
+  - name: db2            # 第二个库
+    username: appuser
+    password: DB2PwdReplaceMe
+
+# ===== 多个 token Secret =====
+tokenSecrets:
+  - name: api            # 第一个 token
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.api
+  - name: webhook        # 第二个 token
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.hook
